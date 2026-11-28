@@ -33,10 +33,13 @@ public final class MenuPrinter {
                     JsonObject entry = itemValue.getAsJsonObject();
                     JsonObject item = entry.getAsJsonObject("item");
                     JsonElement specialName = entry.get("specialName");
-                    String itemName = specialName != null && !specialName.isJsonNull()
-                            && !specialName.getAsString().isBlank()
-                            ? specialName.getAsString()
-                            : item.get("name").getAsString();
+                    String itemName;
+                    if (specialName != null && !specialName.isJsonNull()
+                            && !specialName.getAsString().isBlank()) {
+                        itemName = specialName.getAsString();
+                    } else {
+                        itemName = item.get("name").getAsString();
+                    }
                     output.append(mealName)
                             .append(" - ")
                             .append(stationName)
@@ -50,8 +53,10 @@ public final class MenuPrinter {
             }
         }
 
-        return output.length() == 0 ? "No menu items found." + System.lineSeparator()
-                : output.toString();
+        if (output.length() == 0) {
+            return "No menu items found." + System.lineSeparator();
+        }
+        return output.toString();
     }
 
     // gets calories, protein and serving size
@@ -82,7 +87,10 @@ public final class MenuPrinter {
         }
 
         String nutrition = "Calories: " + calories + ", Protein: " + protein;
-        return servingSize == null ? nutrition : nutrition + " per " + servingSize;
+        if (servingSize == null) {
+            return nutrition;
+        }
+        return nutrition + " per " + servingSize;
     }
 
     // rounds nutrition numbers to one decimal

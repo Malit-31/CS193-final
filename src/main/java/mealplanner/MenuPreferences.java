@@ -10,7 +10,7 @@ import java.time.ZoneId;
 import java.util.Scanner;
 
 public class MenuPreferences {
-    //asks users preferences, shows earhart menu, compares intake, and optionally saves it
+    // asks preferences, plans meals, compares intake, and saves it
     public static void main(String[] args) throws IOException, InterruptedException {
         if (args.length > 2) {
             System.err.println("Usage: MenuPreferences [dining-court] [yyyy-MM-dd]");
@@ -18,9 +18,10 @@ public class MenuPreferences {
             return;
         }
 
-        String diningCourt = args.length > 0 ? args[0] : "Earhart";
-        //String date = args.length > 1 ? args[1]
-               // : LocalDate.now(ZoneId.of("America/Indiana/Indianapolis")).toString();
+        String diningCourt = "Earhart";
+        if (args.length > 0) {
+            diningCourt = args[0];
+        }
         String date = "2026-11-12"; // hardcoded date for testing
         Scanner scanner = new Scanner(System.in);
 
@@ -36,7 +37,8 @@ public class MenuPreferences {
         System.out.println("Fetching " + diningCourt + " menu for " + date + "...");
         String menuJson = MenuClient.fetchMenuRawJson(diningCourt, date);
         String filteredMenu = VegetarianMenuFilter.filter(menuJson, vegetarian);
-        System.out.print(MenuPrinter.formatFoodItems(filteredMenu));
+        System.out.print(MealPlanner.createPlan(
+                filteredMenu, diningCourt, protein, calories));
 
         System.out.print("How many grams of protein have you actually eaten today? ");
         double actualProtein = scanner.nextDouble();
@@ -44,7 +46,11 @@ public class MenuPreferences {
         System.out.print("How many calories have you actually eaten today? ");
         double actualCalories = scanner.nextDouble();
 
-        System.out.println("Vegetarian: " + (vegetarian ? "yes" : "no"));
+        String vegetarianAnswer = "no";
+        if (vegetarian) {
+            vegetarianAnswer = "yes";
+        }
+        System.out.println("Vegetarian: " + vegetarianAnswer);
         System.out.println("Planned: " + calories + " calories, " + protein + " g protein");
         System.out.println("Actually eaten: " + actualCalories + " calories, "
                 + actualProtein + " g protein");
@@ -66,8 +72,10 @@ public class MenuPreferences {
     static void saveDailyIntake(Path historyFile, LocalDate date, double calories, double protein)
             throws IOException {
         boolean writeHeader = !Files.exists(historyFile) || Files.size(historyFile) == 0;
-        String header = writeHeader ? "date,calories_eaten_kcal,protein_eaten_g"
-                + System.lineSeparator() : "";
+        String header = "";
+        if (writeHeader) {
+            header = "date,calories_eaten_kcal,protein_eaten_g" + System.lineSeparator();
+        }
         String entry = date + "," + calories + "," + protein + System.lineSeparator();
         Files.writeString(historyFile, header + entry, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND);

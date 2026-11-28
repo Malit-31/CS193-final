@@ -1,16 +1,15 @@
 # Purdue Dining Menu Viewer
 
-A Java command-line app that fetches a Purdue dining court's menu and prints lunch and dinner items with calories and protein, while also choosing what items to eat for user's calories/protein.
+A Java command-line app that fetches a Purdue dining court's menu and plans lunch and dinner servings around calorie and protein targets.
 
 ## The Problem
 
-Students currently have to check dining menus and nutrition details item by item. This project aims to make that information easier to browse, with a vegetarian-only option and nutrition details displayed alongside each item, while also selecting the best options for the student for what they should eat.
+Students currently have to check dining menus and nutrition details item by item. This project aims to make it easier to find a lunch and dinner that meet protein goals without exceeding calorie goals, while respecting the vegetarian option.
 
 ## How It Works
 
-The app asks whether you are vegetarian, records planned daily protein and calorie amounts, and asks how much the user actually ate after showing the menu. It reports the planned and actual amounts, calories over the calorie target, and protein short of the protein target. It then offers to append the actual intake to a local CSV history file. The menu comes from Purdue's public GraphQL API, can be filtered to items with the Vegetarian tag, and prints lunch and dinner with available nutrition facts.
+The app asks whether you are vegetarian and for daily protein and calorie targets. It splits both targets evenly between lunch and dinner, ranks menu items by protein per calorie, then greedily selects whole servings without exceeding each meal's calorie budget. It prints each selected item and running totals against that meal's targets. The menu comes from Purdue's public GraphQL API and can be filtered to items with the Vegetarian tag. After showing the plans, the app asks how much protein and calories you actually ate, compares that with your targets, and optionally appends the intake to a local CSV history file.
 
-The original design flowchart is in `docs/cs193 flow chart.png`; it includes profile and meal-planning steps that are not implemented in the current program.
 
 ## Tech Stack
 
@@ -33,7 +32,6 @@ mvn clean test
 
 ### Run the menu viewer
 
-Build the classes and set the Gson dependency on the Java classpath:
 
 ```powershell
 mvn compile
@@ -57,7 +55,8 @@ mvn test
 - [x] Compare actual calories and protein with planned daily amounts
 - [x] Optionally save daily calorie and protein intake to CSV
 - [x] Add JUnit tests for filtering and menu display
-- [ ] Use entered calorie and protein targets to suggest foods and serving amounts
+- [x] Split daily targets between lunch and dinner and greedily plan servings
+- [x] Show meal items with running calorie and protein totals
 
 ## Demo
 
