@@ -1,10 +1,10 @@
 # Purdue Dining Menu Viewer
 
-A Java command-line app that fetches a Purdue dining court's menu and prints lunch and dinner items with calories and protein.
+A Java command-line app that fetches a Purdue dining court's menu and prints lunch and dinner items with calories and protein, while also choosing what items to eat for user's calories/protein.
 
 ## The Problem
 
-Students currently have to check dining menus and nutrition details item by item. This project aims to make that information easier to browse, with a vegetarian-only option and nutrition details displayed alongside each item.
+Students currently have to check dining menus and nutrition details item by item. This project aims to make that information easier to browse, with a vegetarian-only option and nutrition details displayed alongside each item, while also selecting the best options for the student for what they should eat.
 
 ## How It Works
 
@@ -14,18 +14,12 @@ The original design flowchart is in `docs/cs193 flow chart.png`; it includes pro
 
 ## Tech Stack
 
-- **Language:** Java 17+
+- **Language:** Java
 - **Libraries:** Gson for the GraphQL request body; JUnit 5 for tests
-- **External tools:** Maven for building/testing; Purdue HFS GraphQL API for menus
-- **Data storage:** Optional local `nutrition-history.csv` file for dated calorie/protein intake; menus and preferences are not saved
+- **External tools:** Purdue HFS GraphQL API for menus
+- **Data storage:** Optional local `nutrition-history.csv` file for dated calorie/protein intake
 
 ## Setup and Run
-
-### Requirements
-
-- JDK 17 or newer
-- Maven 3.9 or newer
-- Internet access to download Maven dependencies and call Purdue's API
 
 ### Clone and build
 
@@ -47,40 +41,6 @@ $gson = "$env:USERPROFILE\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2
 java -cp "target\classes;$gson" mealplanner.MenuPreferences Earhart 2026-11-12
 ```
 
-The dining court argument is optional and defaults to Earhart. The menu date is currently hard-coded to `2026-11-12` in `MenuPreferences.java` for testing.
-
-### Example
-
-Example input (the actual-intake questions appear after the menu is displayed):
-
-```text
-Are you vegetarian? (yes/no): yes
-How many grams of protein do you eat per day? 100
-How many calories do you eat per day? 2000
-```
-
-After the lunch and dinner menu is printed, the app asks:
-
-```text
-How many grams of protein have you actually eaten today? 80
-How many calories have you actually eaten today? 2200
-Save today's intake to nutrition-history.csv? (yes/no): yes
-```
-
-Example output (excerpt from the API for this date):
-
-```text
-Fetching Earhart menu for 2026-11-12...
-Lunch - Granite Grill: Peppers and Onions (Calories: 30.1 kcal, Protein: 0.7 g per 2 oz Serving)
-Lunch - Granite Grill: Fried Pickles (Calories: 100.0 kcal, Protein: 2.1 g per Serving)
-Vegetarian: yes
-Planned: 2000.0 calories, 100.0 g protein
-Actually eaten: 2200.0 calories, 80.0 g protein
-Calories over planned: 200.0 kcal
-Protein under planned: 20.0 g
-Save today's intake to nutrition-history.csv? (yes/no): yes
-Saved today's intake to nutrition-history.csv
-```
 
 ### Run tests
 

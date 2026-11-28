@@ -29,6 +29,7 @@ class VegetarianMenuFilterTest {
             }
             """;
 
+    // checks non vegetarian items are removed
     @Test
     void removesItemsWithoutVegetarianTag() {
         String filtered = VegetarianMenuFilter.filter(MENU_JSON, true);
@@ -49,6 +50,7 @@ class VegetarianMenuFilterTest {
                 .getAsJsonObject("item").get("name").getAsString());
     }
 
+    // checks menu stays the same when restriction is off
     @Test
     void keepsAllItemsWhenVegetarianRestrictionIsOff() {
         assertEquals(MENU_JSON, VegetarianMenuFilter.filter(MENU_JSON, false));

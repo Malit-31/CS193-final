@@ -6,9 +6,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 public final class VegetarianMenuFilter {
+    // stops this class from being made into an object
     private VegetarianMenuFilter() {
     }
 
+    // removes items without the vegetarian tag
     public static String filter(String menuJson, boolean vegetarianOnly) {
         if (!vegetarianOnly) {
             return menuJson;
@@ -45,6 +47,7 @@ public final class VegetarianMenuFilter {
         return response.toString();
     }
 
+    // checks if an item has vegetarian trait
     private static boolean hasVegetarianTag(JsonElement menuEntryValue) {
         JsonObject menuEntry = requireObject(menuEntryValue, "menu item");
         JsonElement itemValue = menuEntry.get("item");
@@ -70,6 +73,7 @@ public final class VegetarianMenuFilter {
         return false;
     }
 
+    // makes sure the json value is an object
     private static JsonObject requireObject(JsonElement element, String path) {
         if (element == null || !element.isJsonObject()) {
             throw new IllegalArgumentException("Expected an object at " + path);
@@ -77,6 +81,7 @@ public final class VegetarianMenuFilter {
         return element.getAsJsonObject();
     }
 
+    // makes sure the json value is an array
     private static JsonArray requireArray(JsonElement element, String path) {
         if (element == null || !element.isJsonArray()) {
             throw new IllegalArgumentException("Expected an array at " + path);

@@ -13,6 +13,7 @@ class NutritionHistoryTest {
     @TempDir
     Path tempDirectory;
 
+    // checks csv header and daily entries get appended
     @Test
     void createsCsvWithHeaderAndAppendsDailyIntake() throws Exception {
         Path historyFile = tempDirectory.resolve("nutrition-history.csv");

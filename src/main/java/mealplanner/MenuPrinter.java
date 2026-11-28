@@ -7,9 +7,11 @@ import com.google.gson.JsonParser;
 import java.util.Locale;
 
 public final class MenuPrinter {
+    // stops this class from being made into an object
     private MenuPrinter() {
     }
 
+    // formats lunch and dinner items into text
     public static String formatFoodItems(String menuJson) {
         JsonObject response = JsonParser.parseString(menuJson).getAsJsonObject();
         JsonObject court = response.getAsJsonObject("data").getAsJsonObject("diningCourtByName");
@@ -52,6 +54,7 @@ public final class MenuPrinter {
                 : output.toString();
     }
 
+    // gets calories, protein and serving size
     private static String formatNutrition(JsonObject item) {
         JsonElement factsValue = item.get("nutritionFacts");
         if (factsValue == null || !factsValue.isJsonArray()) {
@@ -82,6 +85,7 @@ public final class MenuPrinter {
         return servingSize == null ? nutrition : nutrition + " per " + servingSize;
     }
 
+    // rounds nutrition numbers to one decimal
     private static String formatAmount(double amount) {
         return String.format(Locale.ROOT, "%.1f", amount);
     }

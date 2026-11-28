@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 class MenuPrinterTest {
+    // checks breakfast is left out of the menu
     @Test
     void printsLunchAndDinnerButNotBreakfast() {
         String json = """
@@ -37,6 +38,7 @@ class MenuPrinterTest {
                 MenuPrinter.formatFoodItems(json));
     }
 
+    // checks item names and nutrition print correctly
     @Test
     void formatsItemsOnePerLineWithTheirMealAndStation() {
         String json = """
@@ -89,6 +91,7 @@ class MenuPrinterTest {
                 MenuPrinter.formatFoodItems(json));
     }
 
+    // checks missing nutrition is shown as unavailable
     @Test
     void showsUnavailableWhenNutritionFactsAreMissing() {
         String json = """
