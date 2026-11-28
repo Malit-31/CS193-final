@@ -1,12 +1,12 @@
 package mealplanner;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.Map;
 import java.util.Scanner;
 
 public final class MenuClient {
@@ -63,17 +63,27 @@ public final class MenuClient {
     // gets the raw menu JSON for wtv court and date.
     public static String fetchMenuRawJson(String diningCourt, String date)
             throws IOException, InterruptedException {
-        Map<String, Object> payload = Map.of(
-                "operationName", "getLocationMenu",
-                "variables", Map.of("name", diningCourt, "date", date),
-                "query", MENU_QUERY);
-        HttpRequest request = HttpRequest.newBuilder(ENDPOINT)
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(payload)))
-                .build();
-        HttpResponse<String> response =
-                HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+        JsonObject variables = new JsonObject();
+        variables.addProperty("name", diningCourt);
+        variables.addProperty("date", date);
+
+        JsonObject payload = new JsonObject();
+        payload.addProperty("operationName", "getLocationMenu");
+        payload.add("variables", variables);
+        payload.addProperty("query", MENU_QUERY);
+
+        Gson gson = new Gson();
+        String requestBody = gson.toJson(payload);
+
+        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(ENDPOINT);
+        requestBuilder.header("Content-Type", "application/json");
+        requestBuilder.header("Accept", "application/json");
+        requestBuilder.POST(HttpRequest.BodyPublishers.ofString(requestBody));
+        HttpRequest request = requestBuilder.build();
+
+        HttpClient client = HttpClient.newHttpClient();
+        HttpResponse<String> response = client.send(
+                request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
             throw new IOException("Purdue API returned HTTP " + response.statusCode()
                     + ": " + response.body());
@@ -91,7 +101,11 @@ public final class MenuClient {
         Scanner scanner = new Scanner(System.in);
         System.out.print("Are you vegetarian? (yes/no): ");
         System.out.flush();
-        boolean vegetarianOnly = scanner.nextLine().equalsIgnoreCase("yes");
+        String vegetarianAnswer = scanner.nextLine();
+        boolean vegetarianOnly = false;
+        if (vegetarianAnswer.equalsIgnoreCase("yes")) {
+            vegetarianOnly = true;
+        }
 
         String menuJson = fetchMenuRawJson(args[0], args[1]);
         System.out.print(VegetarianMenuFilter.filter(menuJson, vegetarianOnly));

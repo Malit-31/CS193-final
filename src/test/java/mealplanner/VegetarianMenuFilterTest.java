@@ -2,6 +2,8 @@ package mealplanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
@@ -34,16 +36,15 @@ class VegetarianMenuFilterTest {
     void removesItemsWithoutVegetarianTag() {
         String filtered = VegetarianMenuFilter.filter(MENU_JSON, true);
 
-        var items = JsonParser.parseString(filtered)
-                .getAsJsonObject()
-                .getAsJsonObject("data")
-                .getAsJsonObject("diningCourtByName")
-                .getAsJsonObject("dailyMenu")
-                .getAsJsonArray("meals")
-                .get(0).getAsJsonObject()
-                .getAsJsonArray("stations")
-                .get(0).getAsJsonObject()
-                .getAsJsonArray("items");
+        JsonObject response = JsonParser.parseString(filtered).getAsJsonObject();
+        JsonObject data = response.getAsJsonObject("data");
+        JsonObject diningCourt = data.getAsJsonObject("diningCourtByName");
+        JsonObject dailyMenu = diningCourt.getAsJsonObject("dailyMenu");
+        JsonArray meals = dailyMenu.getAsJsonArray("meals");
+        JsonObject lunch = meals.get(0).getAsJsonObject();
+        JsonArray stations = lunch.getAsJsonArray("stations");
+        JsonObject station = stations.get(0).getAsJsonObject();
+        JsonArray items = station.getAsJsonArray("items");
 
         assertEquals(1, items.size());
         assertEquals("Tofu Bowl", items.get(0).getAsJsonObject()

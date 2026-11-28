@@ -14,9 +14,11 @@ public final class MenuPrinter {
     // formats lunch and dinner items into text
     public static String formatFoodItems(String menuJson) {
         JsonObject response = JsonParser.parseString(menuJson).getAsJsonObject();
-        JsonObject court = response.getAsJsonObject("data").getAsJsonObject("diningCourtByName");
-        JsonArray meals = court.getAsJsonObject("dailyMenu").getAsJsonArray("meals");
-        StringBuilder output = new StringBuilder();
+        JsonObject data = response.getAsJsonObject("data");
+        JsonObject court = data.getAsJsonObject("diningCourtByName");
+        JsonObject dailyMenu = court.getAsJsonObject("dailyMenu");
+        JsonArray meals = dailyMenu.getAsJsonArray("meals");
+        String output = "";
 
         for (JsonElement mealValue : meals) {
             JsonObject meal = mealValue.getAsJsonObject();
@@ -40,23 +42,23 @@ public final class MenuPrinter {
                     } else {
                         itemName = item.get("name").getAsString();
                     }
-                    output.append(mealName)
-                            .append(" - ")
-                            .append(stationName)
-                            .append(": ")
-                            .append(itemName)
-                            .append(" (")
-                            .append(formatNutrition(item))
-                            .append(")")
-                            .append(System.lineSeparator());
+                    output = output + mealName;
+                    output = output + " - ";
+                    output = output + stationName;
+                    output = output + ": ";
+                    output = output + itemName;
+                    output = output + " (";
+                    output = output + formatNutrition(item);
+                    output = output + ")";
+                    output = output + System.lineSeparator();
                 }
             }
         }
 
-        if (output.length() == 0) {
+        if (output.isEmpty()) {
             return "No menu items found." + System.lineSeparator();
         }
-        return output.toString();
+        return output;
     }
 
     // gets calories, protein and serving size

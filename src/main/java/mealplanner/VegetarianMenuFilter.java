@@ -16,7 +16,8 @@ public final class VegetarianMenuFilter {
             return menuJson;
         }
 
-        JsonObject response = requireObject(JsonParser.parseString(menuJson), "response");
+        JsonElement parsedMenu = JsonParser.parseString(menuJson);
+        JsonObject response = requireObject(parsedMenu, "response");
         JsonObject data = requireObject(response.get("data"), "data");
         JsonElement courtValue = data.get("diningCourtByName");
         if (courtValue == null || courtValue.isJsonNull()) {

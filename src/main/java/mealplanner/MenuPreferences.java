@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -26,7 +27,11 @@ public class MenuPreferences {
         Scanner scanner = new Scanner(System.in);
 
         System.out.print("Are you vegetarian? (yes/no): ");
-        boolean vegetarian = scanner.nextLine().equalsIgnoreCase("yes");
+        String vegetarianInput = scanner.nextLine();
+        boolean vegetarian = false;
+        if (vegetarianInput.equalsIgnoreCase("yes")) {
+            vegetarian = true;
+        }
 
         System.out.print("How many grams of protein do you eat per day? ");
         double protein = scanner.nextDouble();
@@ -60,8 +65,9 @@ public class MenuPreferences {
         System.out.println("Protein under planned: " + comparison.proteinUnder() + " g");
 
         System.out.print("Save today's intake to nutrition-history.csv? (yes/no): ");
-        if (scanner.next().equalsIgnoreCase("yes")) {
-            Path historyFile = Path.of("nutrition-history.csv");
+        String saveAnswer = scanner.next();
+        if (saveAnswer.equalsIgnoreCase("yes")) {
+            Path historyFile = Paths.get("nutrition-history.csv");
             LocalDate today = LocalDate.now(ZoneId.of("America/Indiana/Indianapolis"));
             saveDailyIntake(historyFile, today, actualCalories, actualProtein);
             System.out.println("Saved today's intake to " + historyFile);
@@ -71,7 +77,13 @@ public class MenuPreferences {
     // adds dated calorie and protein totals to CSV.
     static void saveDailyIntake(Path historyFile, LocalDate date, double calories, double protein)
             throws IOException {
-        boolean writeHeader = !Files.exists(historyFile) || Files.size(historyFile) == 0;
+        boolean writeHeader = false;
+        if (!Files.exists(historyFile)) {
+            writeHeader = true;
+        } else if (Files.size(historyFile) == 0) {
+            writeHeader = true;
+        }
+
         String header = "";
         if (writeHeader) {
             header = "date,calories_eaten_kcal,protein_eaten_g" + System.lineSeparator();

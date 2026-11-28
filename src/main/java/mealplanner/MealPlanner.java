@@ -5,11 +5,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
 public final class MealPlanner {
+    // a tiny value used to allow for rounding differences
     private static final double EPSILON = 1e-9;
 
     // stops this class from being made into an object
@@ -34,7 +34,7 @@ public final class MealPlanner {
 
         double proteinPerMeal = dailyProtein / 2;
         double caloriesPerMeal = dailyCalories / 2;
-        StringBuilder output = new StringBuilder();
+        String output = "";
 
         JsonObject dailyMenu = requireObject(dailyMenuValue, "dailyMenu");
         JsonArray meals = requireArray(dailyMenu.get("meals"), "dailyMenu.meals");
@@ -49,17 +49,18 @@ public final class MealPlanner {
                 continue;
             }
 
-            appendMealPlan(meal, proteinPerMeal, caloriesPerMeal, output);
+            String mealPlan = getMealPlan(
+                    meal, proteinPerMeal, caloriesPerMeal);
+            output = output + mealPlan;
         }
-        return output.toString();
+        return output;
     }
 
     // chooses one high-protein-per-calorie item and repeats servings within the calorie limit
-    private static void appendMealPlan(
+    private static String getMealPlan(
             JsonObject meal,
             double proteinTarget,
-            double calorieTarget,
-            StringBuilder output) {
+            double calorieTarget) {
         List<MenuFood> foods = new ArrayList<>();
         JsonElement stationsValue = meal.get("stations");
         if (stationsValue != null && stationsValue.isJsonArray()) {
@@ -84,38 +85,62 @@ public final class MealPlanner {
                 }
             }
         }
-        foods.sort(Comparator.comparingDouble(MenuFood::proteinPerCalorie).reversed());
+        // puts the highest protein-per-calorie foods first
+        for (int i = 0; i < foods.size() - 1; i++) {
+            for (int j = 0; j < foods.size() - 1 - i; j++) {
+                double currentRatio = foods.get(j).getProteinPerCalorie();
+                double nextRatio = foods.get(j + 1).getProteinPerCalorie();
+                if (currentRatio < nextRatio) {
+                    MenuFood temporaryFood = foods.get(j);
+                    foods.set(j, foods.get(j + 1));
+                    foods.set(j + 1, temporaryFood);
+                }
+            }
+        }
 
         for (MenuFood food : foods) {
-            int servingsNeeded = (int) Math.min(
-                    Integer.MAX_VALUE, Math.ceil(proteinTarget / food.proteinPerServing()));
+            double servingsNeededNumber =
+                    Math.ceil(proteinTarget / food.getProteinPerServing());
+            int servingsNeeded;
+            if (servingsNeededNumber > Integer.MAX_VALUE) {
+                servingsNeeded = Integer.MAX_VALUE;
+            } else {
+                servingsNeeded = (int) servingsNeededNumber;
+            }
+
             int servingsAffordable;
-            if (food.caloriesPerServing() == 0) {
+            if (food.getCaloriesPerServing() == 0) {
                 servingsAffordable = Integer.MAX_VALUE;
             } else {
-                servingsAffordable = (int) Math.min(
-                        Integer.MAX_VALUE,
-                        Math.floor((calorieTarget + EPSILON) / food.caloriesPerServing()));
+                double servingsAffordableNumber = Math.floor(
+                        (calorieTarget + EPSILON) / food.getCaloriesPerServing());
+                if (servingsAffordableNumber > Integer.MAX_VALUE) {
+                    servingsAffordable = Integer.MAX_VALUE;
+                } else {
+                    servingsAffordable = (int) servingsAffordableNumber;
+                }
             }
-            int servings = Math.min(servingsNeeded, servingsAffordable);
+
+            int servings = servingsNeeded;
+            if (servingsAffordable < servingsNeeded) {
+                servings = servingsAffordable;
+            }
             if (servings <= 0) {
                 continue;
             }
 
-            output.append("  ")
-                    .append(servings)
-                    .append(" serving(s) of ")
-                    .append(food.name())
-                    .append(" [")
-                    .append(food.stationName())
-                    .append("] - ")
-                    .append(formatAmount(food.caloriesPerServing()))
-                    .append(" kcal and ")
-                    .append(formatAmount(food.proteinPerServing()))
-                    .append(" g protein per serving")
-                    .append(System.lineSeparator());
-            break;
+            String mealPlan = "  " + servings + " serving(s) of ";
+            mealPlan = mealPlan + food.getName();
+            mealPlan = mealPlan + " [" + food.getStationName() + "] - ";
+            mealPlan = mealPlan + formatAmount(food.getCaloriesPerServing());
+            mealPlan = mealPlan + " kcal and ";
+            mealPlan = mealPlan + formatAmount(food.getProteinPerServing());
+            mealPlan = mealPlan + " g protein per serving";
+            mealPlan = mealPlan + System.lineSeparator();
+            return mealPlan;
         }
+
+        return "";
     }
 
     // reads an item name and its usable nutrition
@@ -131,7 +156,7 @@ public final class MealPlanner {
 
         JsonObject item = itemValue.getAsJsonObject();
         Nutrition nutrition = readNutrition(item.get("nutritionFacts"));
-        if (nutrition == null || nutrition.protein() <= 0) {
+        if (nutrition == null || nutrition.getProtein() <= 0) {
             return null;
         }
 
@@ -147,7 +172,8 @@ public final class MealPlanner {
             return null;
         }
 
-        return new MenuFood(name, stationName, nutrition.calories(), nutrition.protein());
+        return new MenuFood(
+                name, stationName, nutrition.getCalories(), nutrition.getProtein());
     }
 
     // gets numeric calories and protein from item facts
@@ -172,7 +198,7 @@ public final class MealPlanner {
             }
 
             double amount = amountValue.getAsDouble();
-            if (!Double.isFinite(amount) || amount < 0) {
+            if (Double.isNaN(amount) || Double.isInfinite(amount) || amount < 0) {
                 continue;
             }
             String name = nameValue.getAsString();
@@ -210,13 +236,67 @@ public final class MealPlanner {
         return String.format(Locale.ROOT, "%.1f", amount);
     }
 
-    private record Nutrition(double calories, double protein) {
+    private static class Nutrition {
+        private final double calories;
+        private final double protein;
+
+        // creates a nutrition object from the calories and protein amounts
+        public Nutrition(double calories, double protein) {
+            this.calories = calories;
+            this.protein = protein;
+        }
+
+        // gets the calories
+        public double getCalories() {
+            return calories;
+        }
+
+        // gets the protein
+        public double getProtein() {
+            return protein;
+        }
     }
 
-    private record MenuFood(
-            String name, String stationName, double caloriesPerServing, double proteinPerServing) {
-        // ranks items by protein per calorie
-        double proteinPerCalorie() {
+    private static class MenuFood {
+        private final String name;
+        private final String stationName;
+        private final double caloriesPerServing;
+        private final double proteinPerServing;
+
+        // creates a food item with its station and nutrition information
+        public MenuFood(
+                String name,
+                String stationName,
+                double caloriesPerServing,
+                double proteinPerServing) {
+            this.name = name;
+            this.stationName = stationName;
+            this.caloriesPerServing = caloriesPerServing;
+            this.proteinPerServing = proteinPerServing;
+        }
+
+        // gets the food name
+        public String getName() {
+            return name;
+        }
+
+        // gets the station name
+        public String getStationName() {
+            return stationName;
+        }
+
+        // gets the calories in one serving
+        public double getCaloriesPerServing() {
+            return caloriesPerServing;
+        }
+
+        // gets the protein in one serving
+        public double getProteinPerServing() {
+            return proteinPerServing;
+        }
+
+        // calculates the protein per calorie for ranking items
+        public double getProteinPerCalorie() {
             if (caloriesPerServing == 0) {
                 return Double.POSITIVE_INFINITY;
             }
