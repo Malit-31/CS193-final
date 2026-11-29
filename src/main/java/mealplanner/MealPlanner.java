@@ -264,11 +264,7 @@ public final class MealPlanner {
         private final double proteinPerServing;
 
         // creates a food item with its station and nutrition information
-        public MenuFood(
-                String name,
-                String stationName,
-                double caloriesPerServing,
-                double proteinPerServing) {
+        public MenuFood(String name, String stationName, double caloriesPerServing, double proteinPerServing) {
             this.name = name;
             this.stationName = stationName;
             this.caloriesPerServing = caloriesPerServing;

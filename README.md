@@ -4,11 +4,11 @@ A Java command-line app that fetches a Purdue dining court's menu and plans lunc
 
 ## The Problem
 
-Students currently have to check dining menus and nutrition details item by item. This project aims to make it easier to find a lunch and dinner that meet protein goals without exceeding calorie goals, while respecting the vegetarian option.
+Students currently have to check dining menus and nutrition details item by item. This project aims to make it easier to find a lunch and dinner that meet protein goals without exceeding calorie goals, while also taking into consideration dietary restrictions.
 
 ## How It Works
 
-The app asks whether you are vegetarian and for daily protein and calorie targets. It splits both targets evenly between lunch and dinner, ranks menu items by protein per calorie, then greedily selects whole servings without exceeding each meal's calorie budget. It prints each selected item and running totals against that meal's targets. The menu comes from Purdue's public GraphQL API and can be filtered to items with the Vegetarian tag. After showing the plans, the app asks how much protein and calories you actually ate, compares that with your targets, and optionally appends the intake to a local CSV history file.
+The app asks whether you are vegetarian and for daily protein and calorie targets. It splits both targets evenly between lunch and dinner, ranks menu items by protein per calorie, then greedily selects whole servings without exceeding each meal's calorie budget. Then, it prints each selected item and running totals against that meal's targets. The menu comes from Purdue's public GraphQL API and can be filtered to items with the Vegetarian tag. After showing the plans, the app asks how much protein and calories you actually ate, compares that with your targets, and asks you if you want to add the intake to a local CSV history file.
 
 
 ## Tech Stack
@@ -36,7 +36,8 @@ mvn clean test
 ```powershell
 mvn compile
 $gson = "$env:USERPROFILE\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar"
-java -cp "target\classes;$gson" mealplanner.MenuPreferences Earhart 2026-11-12
+$today = Get-Date -Format "yyyy-MM-dd"
+java -cp "target\classes;$gson" mealplanner.MenuPreferences Earhart $today
 ```
 
 

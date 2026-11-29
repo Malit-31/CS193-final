@@ -23,7 +23,11 @@ public class MenuPreferences {
         if (args.length > 0) {
             diningCourt = args[0];
         }
-        String date = "2026-11-12"; // hardcoded date for testing
+        String date = LocalDate.now(
+                ZoneId.of("America/Indiana/Indianapolis")).toString();
+        if (args.length > 1) {
+            date = args[1];
+        }
         Scanner scanner = new Scanner(System.in);
 
         System.out.print("Are you vegetarian? (yes/no): ");
