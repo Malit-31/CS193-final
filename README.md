@@ -61,4 +61,4 @@ mvn test
 
 ## Demo
 
-Video walkthrough: _Link to be added._
+Video walkthrough: https://www.youtube.com/watch?v=xIZHtGS8vcY
